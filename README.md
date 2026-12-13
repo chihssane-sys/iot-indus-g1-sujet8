@@ -1,21 +1,23 @@
-# Projet IoT Indus — Groupe G1 — Sujet 4 (Surveillance d'une armoire électrique)
+# Projet IoT Industriel — Groupe G1 — Sujet 8
+
+## Sujet
+Qualité de l'air et sécurité opérateur en atelier (Poste : `atelier`)
 
 ## Équipe et rôles
-* **Ihssane Haquouch** : Chef de projet / intégrateur & Responsable réseau
-* **Hasnaa Azarzou** : Responsable nœud capteurs
-* **Meriem Ramouni** : Responsable supervision
+* **Ihssane Haquouch** : Chef de projet / Intégrateur & Responsable réseau (MQTT, topics, intégration)
+* **Hasnaa Azarzou** : Responsable nœud capteurs (`co2`, `temp`, `bruit`, simulation)
+* **Meriem Ramouni** : Responsable supervision (Node-RED, alertes, dashboard)
 
-## Structure du dépôt
-* `noeud/` : code et simulation du nœud capteurs
-* `nodered/` : flux Node-RED et supervision
-* `docs/` : cahier des charges, schémas, journal et livrables
+## Arbre des topics MQTT
+Broker : `broker.hivemq.com:1883`
 
-## Arbre des topics MQTT (Poste : `armoire`)
-* `mundiapolis/2aci/indus/g1/armoire/temp` : température (°C) — mesure JSON
-* `mundiapolis/2aci/indus/g1/armoire/hum` : humidité (%) — mesure JSON
-* `mundiapolis/2aci/indus/g1/armoire/porte` : état de la porte (0/1) — mesure JSON
-* `mundiapolis/2aci/indus/g1/armoire/etat` : état du nœud (`online` / `offline` retenu, testament)
-* `mundiapolis/2aci/indus/g1/armoire/cmd` : commande ventilateur (`ON` / `OFF`)
-* `mundiapolis/2aci/indus/g1/armoire/alerte/temp` : alerte température (> 45 °C)
-* `mundiapolis/2aci/indus/g1/armoire/alerte/hum` : alerte humidité (> 70 %)
-* `mundiapolis/2aci/indus/g1/armoire/alerte/porte` : alerte porte ouverte (> 5 min)
+* `mundiapolis/2aci/indus/g1/atelier/co2` : taux de CO2 en ppm (mesure JSON)
+* `mundiapolis/2aci/indus/g1/atelier/temp` : température en °C (mesure JSON)
+* `mundiapolis/2aci/indus/g1/atelier/bruit` : niveau sonore en dB (mesure JSON)
+* `mundiapolis/2aci/indus/g1/atelier/etat` : état du nœud (`online` / `offline`, retenu / LWT)
+* `mundiapolis/2aci/indus/g1/atelier/cmd` : commande ventilation / alarme (`ON` / `OFF` / `RESET`)
+* `mundiapolis/2aci/indus/g1/atelier/alerte/co2` : alerte si CO2 > 1200 ppm
+* `mundiapolis/2aci/indus/g1/atelier/alerte/bruit` : alerte si bruit > 85 dB
+```[cite: 2, 4]
+
+Ila derti had l-commit f-GitHub, goulia **« safi »** bach n-dozo l-khotwa 3 (l-wraq : **Annexe B, C et D**) !
