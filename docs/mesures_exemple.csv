@@ -1,0 +1,7 @@
+timestamp,poste,co2_ppm,temp_c,bruit_db,etat_noeud,statut_securite,commande_cmd
+2026-12-13T10:00:00,atelier,620,23.1,68,online,NORMAL,
+2026-12-13T10:01:00,atelier,740,23.5,72,online,NORMAL,
+2026-12-13T10:02:00,atelier,1480,25.0,91,online,ALERTE_CO2_ET_BRUIT,ON
+2026-12-13T10:03:00,atelier,1310,24.6,88,online,ALERTE_CO2_ET_BRUIT,ON
+2026-12-13T10:04:00,atelier,710,23.4,70,online,NORMAL,RESET
+2026-12-13T10:05:00,atelier,0,0.0,0,offline,HORS_LIGNE_LWT,OFF
