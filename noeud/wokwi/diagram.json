@@ -1,0 +1,64 @@
+{
+ "version": 1,
+ "editor": "wokwi",
+ "parts": [
+  {
+   "type": "board-esp32-devkit-c-v4",
+   "id": "esp",
+   "top": 0,
+   "left": 0,
+   "attrs": {}
+  },
+  {
+   "type": "wokwi-dht22",
+   "id": "dht",
+   "top": -20,
+   "left": -170,
+   "attrs": {}
+  },
+  {
+   "type": "wokwi-potentiometer",
+   "id": "co2",
+   "top": 130,
+   "left": -190,
+   "attrs": { "value": "900" }
+  },
+  {
+   "type": "wokwi-potentiometer",
+   "id": "bruit",
+   "top": 250,
+   "left": -190,
+   "attrs": { "value": "200" }
+  },
+  {
+   "type": "wokwi-led",
+   "id": "led",
+   "top": 40,
+   "left": 180,
+   "attrs": { "color": "green" }
+  },
+  {
+   "type": "wokwi-resistor",
+   "id": "r",
+   "top": 130,
+   "left": 180,
+   "attrs": { "value": "220" }
+  }
+ ],
+ "connections": [
+  [ "esp:TX", "$serialMonitor:RX", "", [] ],
+  [ "esp:RX", "$serialMonitor:TX", "", [] ],
+  [ "dht:VCC", "esp:3V3", "red", [] ],
+  [ "dht:GND", "esp:GND.1", "black", [] ],
+  [ "dht:SDA", "esp:15", "green", [] ],
+  [ "co2:VCC", "esp:3V3", "red", [] ],
+  [ "co2:GND", "esp:GND.1", "black", [] ],
+  [ "co2:SIG", "esp:34", "orange", [] ],
+  [ "bruit:VCC", "esp:3V3", "red", [] ],
+  [ "bruit:GND", "esp:GND.1", "black", [] ],
+  [ "bruit:SIG", "esp:35", "blue", [] ],
+  [ "esp:2", "r:1", "green", [] ],
+  [ "r:2", "led:A", "green", [] ],
+  [ "led:C", "esp:GND.2", "black", [] ]
+ ]
+}
