@@ -1,0 +1,528 @@
+[
+    {
+        "id": "f1",
+        "type": "tab",
+        "label": "Sujet 8 - Air atelier"
+    },
+    {
+        "id": "in",
+        "type": "mqtt in",
+        "z": "f1",
+        "name": "Mesures",
+        "topic": "mundiapolis/2aci/indus/g1/atelier/+",
+        "qos": "0",
+        "datatype": "auto-detect",
+        "broker": "br",
+        "inputs": 0,
+        "x": 120,
+        "y": 100,
+        "wires": [
+            [
+                "rules",
+                "sw",
+                "csv"
+            ]
+        ]
+    },
+    {
+        "id": "rules",
+        "type": "function",
+        "z": "f1",
+        "name": "Règles d'alerte",
+        "func": "const m = msg.payload;\nif (!m || typeof m !== 'object' || !m.grandeur) return null;\nconst SEUILS = { co2: {max: 1200}, bruit: {max: 85} };\nconst s = SEUILS[m.grandeur];\nif (!s) return null;\nconst etat = m.valeur > s.max ? 'ALERTE' : 'RETOUR_NORMAL';\nconst prev = context.get(m.grandeur) || 'RETOUR_NORMAL';\nif (etat === prev) return null;\ncontext.set(m.grandeur, etat);\nnode.status({fill: etat === 'ALERTE' ? 'red' : 'green', text: m.grandeur + ' ' + etat});\nreturn { topic: 'mundiapolis/2aci/indus/g1/atelier/alerte/' + m.grandeur, payload: {...m, seuil: s, niveau: etat} };",
+        "outputs": 1,
+        "x": 360,
+        "y": 60,
+        "wires": [
+            [
+                "out",
+                "dbg",
+                "2c58782807113f01"
+            ]
+        ]
+    },
+    {
+        "id": "out",
+        "type": "mqtt out",
+        "z": "f1",
+        "name": "Alertes",
+        "topic": "",
+        "qos": "1",
+        "retain": "false",
+        "broker": "br",
+        "x": 600,
+        "y": 40,
+        "wires": []
+    },
+    {
+        "id": "dbg",
+        "type": "debug",
+        "z": "f1",
+        "name": "Alertes",
+        "active": true,
+        "complete": "payload",
+        "x": 600,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "txt",
+        "type": "ui-text",
+        "z": "f1",
+        "group": "gr",
+        "order": 4,
+        "width": 12,
+        "height": 1,
+        "name": "Derniere alerte",
+        "label": "Dernière alerte",
+        "format": "{{msg.payload.grandeur}} : {{msg.payload.niveau}} ({{msg.payload.valeur}})",
+        "x": 800,
+        "y": 120,
+        "wires": []
+    },
+    {
+        "id": "sw",
+        "type": "switch",
+        "z": "f1",
+        "property": "payload.grandeur",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "co2",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "temp",
+                "vt": "str"
+            },
+            {
+                "t": "eq",
+                "v": "bruit",
+                "vt": "str"
+            }
+        ],
+        "outputs": 3,
+        "x": 300,
+        "y": 200,
+        "wires": [
+            [
+                "c_co2"
+            ],
+            [
+                "c_t"
+            ],
+            [
+                "c_b"
+            ]
+        ]
+    },
+    {
+        "id": "c_co2",
+        "type": "change",
+        "z": "f1",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.valeur",
+                "tot": "msg"
+            }
+        ],
+        "x": 460,
+        "y": 180,
+        "wires": [
+            [
+                "g_co2"
+            ]
+        ]
+    },
+    {
+        "id": "g_co2",
+        "type": "ui-gauge",
+        "z": "f1",
+        "name": "CO2",
+        "group": "gr",
+        "order": 1,
+        "width": 4,
+        "height": 4,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "CO2",
+        "units": "ppm",
+        "segments": [
+            {
+                "color": "#2ca02c",
+                "from": 0
+            },
+            {
+                "color": "#d62728",
+                "from": 1200
+            }
+        ],
+        "min": 0,
+        "max": 2000,
+        "x": 640,
+        "y": 180,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "c_t",
+        "type": "change",
+        "z": "f1",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.valeur",
+                "tot": "msg"
+            }
+        ],
+        "x": 460,
+        "y": 240,
+        "wires": [
+            [
+                "g_t"
+            ]
+        ]
+    },
+    {
+        "id": "g_t",
+        "type": "ui-gauge",
+        "z": "f1",
+        "name": "Température",
+        "group": "gr",
+        "order": 2,
+        "width": 4,
+        "height": 4,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Température",
+        "units": "C",
+        "segments": [
+            {
+                "color": "#2ca02c",
+                "from": 0
+            },
+            {
+                "color": "#d62728",
+                "from": 40
+            }
+        ],
+        "min": 0,
+        "max": 60,
+        "x": 640,
+        "y": 240,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "c_b",
+        "type": "change",
+        "z": "f1",
+        "rules": [
+            {
+                "t": "set",
+                "p": "payload",
+                "pt": "msg",
+                "to": "payload.valeur",
+                "tot": "msg"
+            }
+        ],
+        "x": 460,
+        "y": 300,
+        "wires": [
+            [
+                "g_b"
+            ]
+        ]
+    },
+    {
+        "id": "g_b",
+        "type": "ui-gauge",
+        "z": "f1",
+        "name": "Bruit",
+        "group": "gr",
+        "order": 3,
+        "width": 4,
+        "height": 4,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Bruit",
+        "units": "dB",
+        "segments": [
+            {
+                "color": "#2ca02c",
+                "from": 0
+            },
+            {
+                "color": "#d62728",
+                "from": 85
+            }
+        ],
+        "min": 0,
+        "max": 120,
+        "x": 640,
+        "y": 300,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "csv",
+        "type": "function",
+        "z": "f1",
+        "name": "Ligne CSV",
+        "func": "const m = msg.payload;\nif (!m || !m.grandeur) return null;\nmsg.payload = [new Date().toISOString(), m.grandeur, m.valeur, m.unite].join(',');\nreturn msg;",
+        "outputs": 1,
+        "x": 300,
+        "y": 380,
+        "wires": [
+            [
+                "file"
+            ]
+        ]
+    },
+    {
+        "id": "file",
+        "type": "file",
+        "z": "f1",
+        "name": "historique",
+        "filename": "historique.csv",
+        "filenameType": "str",
+        "appendNewline": true,
+        "createDir": false,
+        "overwriteFile": "false",
+        "x": 500,
+        "y": 380,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "et",
+        "type": "mqtt in",
+        "z": "f1",
+        "name": "Etat",
+        "topic": "mundiapolis/2aci/indus/g1/atelier/etat",
+        "qos": "1",
+        "datatype": "utf8",
+        "broker": "br",
+        "inputs": 0,
+        "x": 120,
+        "y": 460,
+        "wires": [
+            [
+                "etx"
+            ]
+        ]
+    },
+    {
+        "id": "etx",
+        "type": "ui-text",
+        "z": "f1",
+        "group": "gr",
+        "order": 5,
+        "width": 12,
+        "height": 1,
+        "name": "Etat",
+        "label": "État du nœud",
+        "format": "{{msg.payload}}",
+        "x": 360,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "bON",
+        "type": "ui-button",
+        "z": "f1",
+        "group": "gr",
+        "name": "ON",
+        "label": "Ventilation ON",
+        "order": 6,
+        "width": 4,
+        "height": 1,
+        "payload": "ON",
+        "payloadType": "str",
+        "topic": "",
+        "x": 120,
+        "y": 540,
+        "wires": [
+            [
+                "cmd"
+            ]
+        ]
+    },
+    {
+        "id": "bOFF",
+        "type": "ui-button",
+        "z": "f1",
+        "group": "gr",
+        "name": "OFF",
+        "label": "Ventilation OFF",
+        "order": 7,
+        "width": 4,
+        "height": 1,
+        "payload": "OFF",
+        "payloadType": "str",
+        "topic": "",
+        "x": 120,
+        "y": 590,
+        "wires": [
+            [
+                "cmd"
+            ]
+        ]
+    },
+    {
+        "id": "bACK",
+        "type": "ui-button",
+        "z": "f1",
+        "group": "gr",
+        "name": "ACK",
+        "label": "Acquitter",
+        "order": 8,
+        "width": 4,
+        "height": 1,
+        "payload": "ACK",
+        "payloadType": "str",
+        "topic": "",
+        "x": 120,
+        "y": 640,
+        "wires": [
+            [
+                "cmd"
+            ]
+        ]
+    },
+    {
+        "id": "cmd",
+        "type": "mqtt out",
+        "z": "f1",
+        "name": "Commande",
+        "topic": "mundiapolis/2aci/indus/g1/atelier/cmd",
+        "qos": "1",
+        "retain": "false",
+        "broker": "br",
+        "x": 360,
+        "y": 590,
+        "wires": []
+    },
+    {
+        "id": "2c58782807113f01",
+        "type": "function",
+        "z": "f1",
+        "name": "function 1",
+        "func": "const a = msg.payload;\nmsg.payload = a.grandeur + \" : \" + a.niveau + \" (\" + a.valeur + \" \" + a.unite + \")\";\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 600,
+        "y": 120,
+        "wires": [
+            [
+                "txt"
+            ]
+        ]
+    },
+    {
+        "id": "cb254a57910e78e3",
+        "type": "inject",
+        "z": "f1",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "ON",
+        "payloadType": "str",
+        "x": 110,
+        "y": 700,
+        "wires": [
+            [
+                "cmd"
+            ]
+        ]
+    },
+    {
+        "id": "br",
+        "type": "mqtt-broker",
+        "name": "HiveMQ",
+        "broker": "broker.hivemq.com",
+        "port": "1883",
+        "autoConnect": true,
+        "protocolVersion": "4",
+        "keepalive": "60",
+        "cleansession": true
+    },
+    {
+        "id": "gr",
+        "type": "ui-group",
+        "name": "Qualite air et securite",
+        "page": "pg",
+        "width": "12",
+        "height": "1",
+        "order": 1
+    },
+    {
+        "id": "pg",
+        "type": "ui-page",
+        "name": "Supervision",
+        "ui": "f81dc1e054ebe31f",
+        "path": "/atelier",
+        "layout": "grid",
+        "theme": "th",
+        "order": 1
+    },
+    {
+        "id": "f81dc1e054ebe31f",
+        "type": "ui-base",
+        "name": "My Dashboard",
+        "path": "/dashboard"
+    },
+    {
+        "id": "th",
+        "type": "ui-theme",
+        "name": "Theme",
+        "colors": {
+            "surface": "#ffffff",
+            "primary": "#0094ce",
+            "bgPage": "#eeeeee",
+            "groupBg": "#ffffff",
+            "groupOutline": "#cccccc"
+        },
+        "sizes": {
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "8f0a6a14a8d8bf70",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "@flowfuse/node-red-dashboard": "1.39.0"
+        }
+    }
+]
